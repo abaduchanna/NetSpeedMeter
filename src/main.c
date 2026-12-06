@@ -86,7 +86,7 @@
 #include <stdlib.h>
 
 #define APP_NAME     L"NetSpeedMonitor"
-#define APP_VERSION  L"3.0.9"
+#define APP_VERSION  L"3.0.10"
 #define MUTEX_NAME   L"NetSpeedMonitor_Taskbar_SingleInstance"
 #define CLASS_NAME   L"NetSpeedMonitorTaskbarWnd"
 #define TRAFFIC_NAME L"NetSpeedMonitorTrafficWnd"
@@ -170,6 +170,7 @@ static WCHAR    g_lblSent[32]  = L"Sent:";           // layout.textsent
 static WCHAR    g_lblRecv[32]  = L"Recv:";           // layout.textrecv
 static BOOL     g_swapOrder    = FALSE;              // layout.changeorder
 static BOOL     g_autoColor    = TRUE;               // layout.color = auto
+static BOOL     g_menuOpen     = FALSE;              // context menu showing
 static COLORREF g_userTextCol  = RGB(240, 240, 240); // layout.color
 static WCHAR    g_fontName[64] = L"Segoe UI";        // layout.font
 static int      g_fontSize     = 9;                  // layout.size (pt)
@@ -632,6 +633,16 @@ static void SampleTaskbarColor(void)
 {
     RECT rb;
     if (!g_hTaskbar || !GetWindowRect(g_hTaskbar, &rb)) return;
+    // The sample is a live screen pixel, so a context menu or the hover /
+    // pressed highlight Windows draws under the cursor would be read as the
+    // taskbar colour and flip the text colours on every right-click. Keep
+    // the last good colour until the menu is closed and the cursor is off
+    // the taskbar.
+    if (g_menuOpen) return;
+    {
+        POINT cur;
+        if (GetCursorPos(&cur) && PtInRect(&rb, cur)) return;
+    }
     {
         int sx = rb.right - DpiVal(120);
         int sy = rb.top + (rb.bottom - rb.top) / 2;
@@ -2342,7 +2353,9 @@ static void ShowContextMenu(HWND hwnd)
     // menu commands must land on the main window even when the right-click
     // came from the embed child (it is WS_EX_NOACTIVATE and cannot own menus)
     SetForegroundWindow(g_hwnd);
+    g_menuOpen = TRUE;
     TrackPopupMenu(m, TPM_RIGHTBUTTON | TPM_NONOTIFY, p.x, p.y, 0, g_hwnd, NULL);
+    g_menuOpen = FALSE;
     PostMessageW(g_hwnd, WM_NULL, 0, 0);
     DestroyMenu(m);
 }

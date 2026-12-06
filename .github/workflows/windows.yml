@@ -10,7 +10,7 @@ permissions:
 
 env:
   # single source of truth: tags vX.Y.Z and main both build this version
-  APP_VER: "3.0.9"
+  APP_VER: "3.0.10"
 
 jobs:
   build:
@@ -81,21 +81,16 @@ jobs:
           find . -name 'NetSpeedMonitor.exe' -exec mv {} NetSpeedMonitor.exe \;
           find . -name 'NetSpeedTaskbarXaml.dll' -exec mv {} NetSpeedTaskbarXaml.dll \;
           find . -name '*-Setup.exe' -exec mv {} NetSpeedMonitor-${APP_VER}-x64-Setup.exe \;
-          # Portable mode is now 2 files (the exe plus its optional Windows 11
-          # taskbar-reservation DLL) - zip them together as one download so
-          # "portable" still means "one file to grab".
-          zip -j NetSpeedMonitor-v${APP_VER}-x64-portable.zip NetSpeedMonitor.exe NetSpeedTaskbarXaml.dll
-          ls -la NetSpeedMonitor-v${APP_VER}-x64-portable.zip NetSpeedMonitor-${APP_VER}-x64-Setup.exe
+          ls -la NetSpeedMonitor-${APP_VER}-x64-Setup.exe
           gh release create "${GITHUB_REF_NAME}" \
             --title "NetSpeedMonitor ${GITHUB_REF_NAME}" \
             --notes "## Downloads
 
           - **NetSpeedMonitor-${APP_VER}-x64-Setup.exe** - per-user installer with optional autostart
-          - **NetSpeedMonitor-v${APP_VER}-x64-portable.zip** - portable, no installer (unzip and run NetSpeedMonitor.exe; keep NetSpeedTaskbarXaml.dll next to it)
 
           Displays live Sent and Recv network speed in the Windows taskbar. It includes interface selection, configurable units and precision, traffic totals and daily history, CSV import/export, tooltip controls, autostart, and a floating fallback. On Windows 11, embedding now reserves real space in Explorer's own taskbar layout (NetSpeedTaskbarXaml.dll) instead of only reparenting into the compatibility HWND strip; Windows 10 and any Windows 11 case the bridge can't reach fall back to the proven SetParent technique automatically." \
-            NetSpeedMonitor-v${APP_VER}-x64-portable.zip NetSpeedMonitor-${APP_VER}-x64-Setup.exe || \
-          gh release upload "${GITHUB_REF_NAME}" NetSpeedMonitor-v${APP_VER}-x64-portable.zip NetSpeedMonitor-${APP_VER}-x64-Setup.exe --clobber
+            NetSpeedMonitor-${APP_VER}-x64-Setup.exe || \
+          gh release upload "${GITHUB_REF_NAME}" NetSpeedMonitor-${APP_VER}-x64-Setup.exe --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
