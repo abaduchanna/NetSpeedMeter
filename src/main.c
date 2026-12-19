@@ -1546,6 +1546,22 @@ static void SyncTooltipRect(HWND forWnd, UINT_PTR toolId)
     SendMessageW(g_hTooltip, TTM_NEWTOOLRECT, 0, (LPARAM)&ti);
 }
 
+static void AddTooltipText(HWND forWnd, LPCWSTR text)
+{
+    TOOLINFO ti;
+    RECT rc;
+    if (!g_hTooltip || !IsWindow(forWnd) || !text) return;
+    GetClientRect(forWnd, &rc);
+    ZeroMemory(&ti, sizeof(ti));
+    ti.cbSize   = sizeof(ti);
+    ti.uFlags   = TTF_IDISHWND | TTF_SUBCLASS;
+    ti.hwnd     = forWnd;
+    ti.uId      = (UINT_PTR)forWnd;
+    ti.rect     = rc;
+    ti.lpszText = (LPWSTR)text;
+    SendMessageW(g_hTooltip, TTM_ADDTOOL, 0, (LPARAM)&ti);
+}
+
 static void CreateTooltip(HWND hwnd, HINSTANCE hInst)
 {
     g_hTooltip = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
@@ -1900,19 +1916,22 @@ static void OpenTrafficWindow(HINSTANCE hInst)
         if (g_listFont) SendMessageW(g_hList, WM_SETFONT, (WPARAM)g_listFont, TRUE);
     }
     {
-        struct { const WCHAR* t; int x; int w; int id; } btns[5] = {
-            { L"Reset Session",   DpiVal(8),   DpiVal(96),  TID_RESET },
-            { L"Export CSV...",   DpiVal(110), DpiVal(96),  TID_EXPORT },
-            { L"Import CSV...",   DpiVal(212), DpiVal(96),  TID_IMPORT },
-            { L"Clear Database",  DpiVal(314), DpiVal(110), TID_CLEAR },
-            { L"Close",           DpiVal(474), DpiVal(78),  TID_CLOSE } };
+        struct { const WCHAR* t; const WCHAR* tip; int x; int w; int id; } btns[5] = {
+            { L"Reset Session",  L"Clear the current session counters and restart tracking",       DpiVal(8),   DpiVal(96),  TID_RESET },
+            { L"Export CSV...",  L"Export the traffic history shown above to a CSV file",          DpiVal(110), DpiVal(96),  TID_EXPORT },
+            { L"Import CSV...",  L"Import traffic history from a previously exported CSV file",    DpiVal(212), DpiVal(96),  TID_IMPORT },
+            { L"Clear Database", L"Permanently delete all stored traffic records",                 DpiVal(314), DpiVal(110), TID_CLEAR },
+            { L"Close",          L"Close this traffic window",                                     DpiVal(474), DpiVal(78),  TID_CLOSE } };
         int b;
         for (b = 0; b < 5; ++b) {
             HWND hb = CreateWindowExW(0, L"BUTTON", btns[b].t,
                 WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                 btns[b].x, DpiVal(TOT_H + LIST_H + GRAPH_H + 12), btns[b].w, DpiVal(26),
                 g_hTraffic, (HMENU)(INT_PTR)btns[b].id, hInst, NULL);
-            if (hb && g_listFont) SendMessageW(hb, WM_SETFONT, (WPARAM)g_listFont, TRUE);
+            if (hb) {
+                if (g_listFont) SendMessageW(hb, WM_SETFONT, (WPARAM)g_listFont, TRUE);
+                AddTooltipText(hb, btns[b].tip);   // hover tooltip on every button
+            }
         }
     }
     TrafficRefreshList();
