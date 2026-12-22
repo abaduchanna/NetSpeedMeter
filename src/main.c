@@ -83,6 +83,7 @@
 #include <wctype.h>
 #include <string.h>
 #include <stdio.h>
+#include "tips.h"
 #include <stdlib.h>
 
 #define APP_NAME     L"NetSpeedMonitor"
@@ -2062,6 +2063,18 @@ static INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM l
     switch (msg) {
     case WM_INITDIALOG: {
         // interface combo: All connections + every IP adapter
+        Tips_Add(hDlg, IDC_IF, L"Choose which network connection to measure, or All connections to add them together.");
+        Tips_Add(hDlg, IDC_UNIT, L"Show speed in KB/s, MB/s, or choose automatically.");
+        Tips_Add(hDlg, IDC_PREC, L"How many digits to show after the decimal point.");
+        Tips_Add(hDlg, IDC_SENT, L"Text shown before the upload speed on the taskbar.");
+        Tips_Add(hDlg, IDC_RECV, L"Text shown before the download speed on the taskbar.");
+        Tips_Add(hDlg, IDC_SWAP, L"Show download first and upload second.");
+        Tips_Add(hDlg, IDC_COL, L"Show upload in red and download in green.");
+        Tips_Add(hDlg, IDC_AUTOC, L"Pick the text colour that matches your taskbar automatically.");
+        Tips_Add(hDlg, IDC_TXTCOL, L"Choose the colour of the speed text yourself.");
+        Tips_Add(hDlg, IDC_FONT, L"Choose the font used for the speed text.");
+        Tips_Add(hDlg, IDC_START, L"Start the meter automatically when Windows starts.");
+        Tips_Add(hDlg, IDC_TIP, L"Show a small box with totals when you hover over the meter.");
         HWND hIf = GetDlgItem(hDlg, IDC_IF);
         SendMessageW(hIf, CB_RESETCONTENT, 0, 0);
         int selIf = -1;
